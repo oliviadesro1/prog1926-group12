@@ -54,16 +54,18 @@ def search_by_id():
 
 def update_record():
     wanted_record_id = input("What record ID would you like to access: ")
-    # If the user's input is not a 6 digit number don't bother checking the records
+    # if the user's input is not a 6 digit number don't bother checking the records
     while True:
         if wanted_record_id.lower() == "q":
             print("Going back to menu")
             return
+        # if the user entered a 6 digit number, leave the loop
         if re.fullmatch(r"[0-9]{6}", wanted_record_id):
             break
         wanted_record_id = input("Sorry that is not valid. Please enter a valid record ID or q to quit: ")
 
     with open("records.txt") as records:
+        # default value for record index, updates when id is found
         wanted_record_index = -1
         lines = records.readlines()
         for x in range(len(lines)):
@@ -71,6 +73,7 @@ def update_record():
             if lines[x][3:9] == wanted_record_id and lines[x][0] == "A":
                 wanted_record_index = x
                 break
+    # catches records that don't exist
     if wanted_record_index == -1:
         print("Sorry that record does not exist")
         return
@@ -86,6 +89,7 @@ def update_record():
         if employee_name.lower() == "s":
             print("Keeping value identical and moving on")
             break
+        # if the user entered a name less then or equal to 20 characters using only letters, spaces, and hyphens, leave the loop
         if re.fullmatch(r"[a-zA-Z -]+", employee_name) and len(employee_name) <= 20:
             break
         employee_name = input("Sorry that is not valid. Please enter a valid name, q to quit, or s to skip: ")
@@ -98,6 +102,7 @@ def update_record():
         if employee_email.lower() == "s":
             print("Keeping value identical and moving on")
             break
+        # if the user entered a valid email less then or equal to 25 characters, leave the loop
         if re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", employee_email) and len(employee_email) <= 25:
             break
         employee_email = input("Sorry that is not valid. Please enter a valid email, q to quit, or s to skip: ")
@@ -110,18 +115,17 @@ def update_record():
         if employee_department.lower() == "s":
             print("Keeping value identical and moving on")
             break
+        # if the user entered a department less then or equal to 10 characters using only letters, spaces, and hyphens, leave the loop
         if re.fullmatch(r"[a-zA-Z -]+", employee_department) and len(employee_department) <= 10:
             break
         employee_department = input("Sorry that is not valid. Please enter a valid department, q to quit, or s to skip: ")
 
     # amount of characters for each item:
-    # deletion status:1 (2 extra spaces)  ID: 6 (2 extra spaces)  name: 20  email 25  program 10
+    # deletion status:1 (2 extra spaces)  ID: 6 (2 extra spaces)  name: 20  email 25  department 10
     with open("records.txt", "r+b") as records:  # I use binary mode so I can do relative seeks
-        print(wanted_record_id, wanted_record_index, (wanted_record_index * 67) + 3, employee_name, employee_email, employee_department)
         records.seek((wanted_record_index * 67) + 3)  # +3 to skip record status
-        print(records.tell())
         # we have to use .encode after the string because we are in binary mode
-        records.write(f"{wanted_record_id:8}".encode())
+        records.write(f"{wanted_record_id:6}  ".encode())
         # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
         records.seek(20, 1) if employee_name == "s" else records.write(f"{employee_name:20}".encode())
         records.seek(25, 1) if employee_email == "s" else records.write(f"{employee_email:25}".encode())
@@ -137,6 +141,7 @@ def delete_record():
         if wanted_record_id.lower() == "q":
             print("Going back to menu")
             return
+        # if the user entered a 6 digit number, leave the loop
         if re.fullmatch(r"[0-9]{6}", wanted_record_id):
             break
         wanted_record_id = input("Sorry that is not valid. Please enter a valid record ID or q to quit: ")
@@ -167,6 +172,7 @@ def restore_record():
         if wanted_record_id.lower() == "q":
             print("Going back to menu")
             return
+        # if the user entered a 6 digit number, leave the loop
         if re.fullmatch(r"[0-9]{6}", wanted_record_id):
             break
         # this only runs if the user entered a value other then a 6 digit number or the letter q
