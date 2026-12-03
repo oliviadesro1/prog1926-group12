@@ -9,7 +9,8 @@ def show_menu():
         print("3. Search Record by ID")
         print("4. Update Record")
         print("5. Delete Record")
-        print("6. Exit")
+        print("6. Restore Record")
+        print("7. Exit")
 
         choice = input("Enter your choice: ")
 
@@ -29,7 +30,10 @@ def show_menu():
             delete_record()
 
         elif choice == "6":
-            print("Goodbye!")
+            restore_record()
+
+        elif choice == "7":
+            print("Goodbye")
             break
 
         else:
@@ -51,17 +55,20 @@ def search_by_id():
 def update_record():
     wanted_record_id = input("What record ID would you like to access: ")
     # If the user's input is not a 6 digit number don't bother checking the records
-    while not re.fullmatch(r"[0-9]{6}", wanted_record_id):
-        wanted_record_id = input("Sorry that is not valid. Please enter a valid record ID or q to quit: ")
+    while True:
         if wanted_record_id.lower() == "q":
             print("Going back to menu")
             return
+        if re.fullmatch(r"[0-9]{6}", wanted_record_id):
+            break
+        wanted_record_id = input("Sorry that is not valid. Please enter a valid record ID or q to quit: ")
 
     with open("records.txt") as records:
         wanted_record_index = -1
         lines = records.readlines()
         for x in range(len(lines)):
-            if lines[x][3:9] == wanted_record_id:
+            # x represents the line in the record we are looking at, 3:9 slices the string to only the ID, lines[x][0] checks deletion status
+            if lines[x][3:9] == wanted_record_id and lines[x][0] == "A":
                 wanted_record_index = x
                 break
     if wanted_record_index == -1:
@@ -69,44 +76,77 @@ def update_record():
         return
 
     # this code only runs if the user entered a valid ID
+    print("At any point enter q to quit or s to skip and keep value the same")
     employee_name = input("Enter the employee's name: ")
-    while (not re.fullmatch(r"[a-zA-Z -]+", employee_name)) or len(employee_name) > 20:
-        employee_name = input("Sorry that is not valid. Please enter a valid name or q to quit: ")
+    # I use a do while loop here because q and s are valid inputs for certain fields, so I use it to run the q and s checks before the regex check, and repeat them every time the user enters a new input
+    while True:
         if employee_name.lower() == "q":
             print("Going back to menu")
             return
+        if employee_name.lower() == "s":
+            print("Keeping value identical and moving on")
+            break
+        if re.fullmatch(r"[a-zA-Z -]+", employee_name) and len(employee_name) <= 20:
+            break
+        employee_name = input("Sorry that is not valid. Please enter a valid name, q to quit, or s to skip: ")
 
     employee_email = input("Enter the employee's email: ")
-    while (not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", employee_email)) or len(employee_email) > 25:
-        print("Sorry that is not valid. Please enter a valid email: ")
-        return
+    while True:
+        if employee_email.lower() == "q":
+            print("Going back to menu")
+            return
+        if employee_email.lower() == "s":
+            print("Keeping value identical and moving on")
+            break
+        if re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", employee_email) and len(employee_email) <= 25:
+            break
+        employee_email = input("Sorry that is not valid. Please enter a valid email, q to quit, or s to skip: ")
 
     employee_department = input("Enter your department: ")
-    while (not re.fullmatch(r"[a-zA-Z]+", employee_department)) or len(employee_department) > 10:
-        print("Sorry that is not valid. Please enter a valid name: ")
-        return
+    while True:
+        if employee_department.lower() == "q":
+            print("Going back to menu")
+            return
+        if employee_department.lower() == "s":
+            print("Keeping value identical and moving on")
+            break
+        if re.fullmatch(r"[a-zA-Z -]+", employee_department) and len(employee_department) <= 10:
+            break
+        employee_department = input("Sorry that is not valid. Please enter a valid department, q to quit, or s to skip: ")
 
     # amount of characters for each item:
     # deletion status:1 (2 extra spaces)  ID: 6 (2 extra spaces)  name: 20  email 25  program 10
-    updated_record = f"{"A  "}{wanted_record_id:8}{employee_name:20}{employee_email:25}{employee_department:10}\n"
+    with open("records.txt", "r+b") as records:  # I use binary mode so I can do relative seeks
+        print(wanted_record_id, wanted_record_index, (wanted_record_index * 67) + 3, employee_name, employee_email, employee_department)
+        records.seek((wanted_record_index * 67) + 3)  # +3 to skip record status
+        print(records.tell())
+        # we have to use .encode after the string because we are in binary mode
+        records.write(f"{wanted_record_id:8}".encode())
+        # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
+        records.seek(20, 1) if employee_name == "s" else records.write(f"{employee_name:20}".encode())
+        records.seek(25, 1) if employee_email == "s" else records.write(f"{employee_email:25}".encode())
+        records.seek(10, 1) if employee_department == "s" else records.write(f"{employee_department:20}".encode())
 
-    with open("records.txt", "r+") as records:
-        records.seek(wanted_record_index * 67)
-        records.write(updated_record)
+    print("Record updated!")
 
 
 def delete_record():
     wanted_record_id = input("What record ID would you like to access: ")
     # If the user's input is not a 6 digit number don't bother checking the records
-    if not re.fullmatch(r"[0-9]{6}", wanted_record_id):
-        print("Sorry that is not a valid record ID")
-        return
+    while True:
+        if wanted_record_id.lower() == "q":
+            print("Going back to menu")
+            return
+        if re.fullmatch(r"[0-9]{6}", wanted_record_id):
+            break
+        wanted_record_id = input("Sorry that is not valid. Please enter a valid record ID or q to quit: ")
 
     with open("records.txt") as records:
         wanted_record_index = -1
         lines = records.readlines()
         for x in range(len(lines)):
-            if lines[x][3:9] == wanted_record_id:
+            # x represents the line in the record we are looking at, 3:9 slices the string to only the ID, lines[x][0] checks deletion status
+            if lines[x][3:9] == wanted_record_id and lines[x][0] == "A":
                 wanted_record_index = x
                 break
     if wanted_record_index == -1:
@@ -116,6 +156,39 @@ def delete_record():
     with open("records.txt", "r+") as records:
         records.seek(wanted_record_index * 67)
         records.write("D")
+
+    print("Record deleted!")
+
+
+def restore_record():
+    wanted_record_id = input("What record ID would you like to access: ")
+    # If the user's input is not a 6 digit number don't bother checking the records
+    while True:
+        if wanted_record_id.lower() == "q":
+            print("Going back to menu")
+            return
+        if re.fullmatch(r"[0-9]{6}", wanted_record_id):
+            break
+        # this only runs if the user entered a value other then a 6 digit number or the letter q
+        wanted_record_id = input("Sorry that is not valid. Please enter a valid record ID or q to quit: ")
+
+    with open("records.txt") as records:
+        wanted_record_index = -1
+        lines = records.readlines()
+        for x in range(len(lines)):
+            # x represents the line in the record we are looking at, 3:9 slices the string to only the ID
+            if lines[x][3:9] == wanted_record_id and lines[x][0] == "D":
+                wanted_record_index = x
+                break
+    if wanted_record_index == -1:
+        print("Sorry that record does not exist")
+        return
+
+    with open("records.txt", "r+") as records:
+        records.seek(wanted_record_index * 67)
+        records.write("A")
+
+    print("Record restored!")
 
 
 show_menu()
