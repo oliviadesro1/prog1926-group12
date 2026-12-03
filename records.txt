@@ -1,0 +1,1 @@
+A    100001  John Doe            johndoe@gmail.com        accounting
