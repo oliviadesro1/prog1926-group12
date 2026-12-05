@@ -87,8 +87,6 @@ def add_record():
                 time.sleep(0.3)
                 continue
 
-    return
-
 def search_by_id():
     pass
 
