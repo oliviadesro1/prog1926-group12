@@ -15,17 +15,17 @@ def add_record():
             current_id = int(last_record[3:9])
 
         
-    #regex rules
+    # regex rules
     valid_name_regex = r"[a-zA-Z -]+"
     valid_email_regex = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
     valid_dep_regex = r"[a-zA-Z -]+"
 
-    #Loop for entering employee information
+    # loop for entering employee information
     while True:
         user_confirmation = None
         print("Enter Q at any time to cancel and exit.")
 
-        #employee name
+        # employee name
         emp_name = input("Enter employee name: ")
 
         if emp_name.lower() == "q":
@@ -37,7 +37,7 @@ def add_record():
             print("Invalid name")
             emp_name = input("Enter employee name: ")
 
-        #employee email
+        # employee email
         emp_email = input("Enter employee email: ")
 
         if emp_email.lower() == "q":
@@ -83,8 +83,9 @@ def search_by_id():
 
 def temp_menu():
     print("1 to add record, 2 to search record, 3 to quit")
-    choice = input("enter: ")
+
     while True:
+        choice = input("enter: ")
         if choice == "1":
             add_record()
         elif choice == "2":
