@@ -13,7 +13,6 @@ def add_record():
         else:
             last_record = lines[-1]
             current_id = int(last_record[3:9])
-
         
     # regex rules
     valid_name_regex = r"[a-zA-Z -]+"
@@ -81,9 +80,7 @@ def add_record():
                             time.sleep(0.3)
                             return
                         case _:
-                            print("Invalid input.")
-                    
-                    
+                            print("Invalid input.")  
                 
             case "no":
                 print("Starting over...")
