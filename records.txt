@@ -1,1 +1,6 @@
 A  100001  John Doe            johndoe@gmail.com        Accounting
+A  100002  Jane Smith          janesmith@gmail.com      IT        
+A  100003  Alisa Watson        alisawatson@gmail.com    Management
+A  100004  Ben Wilcox          benwilcox@gmail.com      Design    
+A  100005  Ismael Woods        ismaelwoods@gmail.com    IT        
+A  100006  Alisha Holmes       alishaholmes@outlook.com HR        

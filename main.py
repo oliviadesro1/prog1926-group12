@@ -22,7 +22,7 @@ def add_record():
 
     # loop for entering employee information
     while True:
-        user_confirmation = None
+        details_confirmation = None
         print("Enter Q at any time to cancel and exit.")
 
         # employee name
@@ -61,16 +61,30 @@ def add_record():
             emp_dep = input("Enter employee department: ")
 
         print(f"\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}")
-        user_confirmation = input("Are these details correct? (yes/no): ")
+        details_confirmation = input("Are these details correct? (yes/no): ")
 
-        match user_confirmation.lower():
+        match details_confirmation.lower():
             case "yes":
                 with open("records.txt", "a") as records:
                     current_id += 1
                     records.write(f"{"A  "}{current_id:6}  {emp_name:20}{emp_email:25}{emp_dep:10}\n")
                     print(f"Employee record added to file under ID {current_id}.")
-                    break
-            
+
+                while True:
+                    add_another = input("Would you like to add another record? (yes/no): ")
+
+                    match add_another.lower():
+                        case "yes":
+                            break
+                        case "no":
+                            print("Returning to menu...")
+                            time.sleep(0.3)
+                            return
+                        case _:
+                            print("Invalid input.")
+                    
+                    
+                
             case "no":
                 print("Starting over...")
                 time.sleep(0.3)
@@ -82,9 +96,8 @@ def search_by_id():
     pass
 
 def temp_menu():
-    print("1 to add record, 2 to search record, 3 to quit")
-
     while True:
+        print("1 to add record, 2 to search record, 3 to quit")
         choice = input("enter: ")
         if choice == "1":
             add_record()
@@ -92,7 +105,7 @@ def temp_menu():
             search_by_id()
         elif choice == "3":
             print("goodbye")
-            break
+            return
         else:
             print("invald")
 
