@@ -15,7 +15,7 @@ def show_menu():
         choice = input("Enter your choice: ")
 
         if choice == "1":
-            add_record()
+            pass
 
         elif choice == "2":
             pass
@@ -53,7 +53,15 @@ def search_by_id():
 
 
 def update_record():
-    wanted_record_id = input("What record ID would you like to access: ")
+    # create file if it doesn't exist, and if the file is empty let the user know and leave
+    # I do it this way to simultaneously check if there is no file, and if the file is empty
+    with open("records.txt", "a+") as records:
+        records.seek(0)
+        if not records.read():
+            print("Sorry no records exist")
+            return
+
+    wanted_record_id = input("What record ID would you like to update: ")
     # if the user's input is not a 6 digit number don't bother checking the records
     while True:
         if wanted_record_id.lower() == "q":
@@ -129,13 +137,21 @@ def update_record():
         # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
         records.seek(20, 1) if employee_name == "s" else records.write(f"{employee_name:20}".encode())
         records.seek(25, 1) if employee_email == "s" else records.write(f"{employee_email:25}".encode())
-        records.seek(10, 1) if employee_department == "s" else records.write(f"{employee_department:20}".encode())
+        records.seek(10, 1) if employee_department == "s" else records.write(f"{employee_department:10}".encode())
 
     print("Record updated!")
 
 
 def delete_record():
-    wanted_record_id = input("What record ID would you like to access: ")
+    # create file if it doesn't exist, and if the file is empty let the user know and leave
+    # I do it this way to simultaneously check if there is no file, and if the file is empty
+    with open("records.txt", "a+") as records:
+        records.seek(0)
+        if not records.read():
+            print("Sorry no records exist")
+            return
+
+    wanted_record_id = input("What record ID would you like to delete: ")
     # If the user's input is not a 6 digit number don't bother checking the records
     while True:
         if wanted_record_id.lower() == "q":
@@ -166,7 +182,15 @@ def delete_record():
 
 
 def restore_record():
-    wanted_record_id = input("What record ID would you like to access: ")
+    # create file if it doesn't exist, and if the file is empty let the user know and leave
+    # I do it this way to simultaneously check if there is no file, and if the file is empty
+    with open("records.txt", "a+") as records:
+        records.seek(0)
+        if not records.read():
+            print("Sorry no records exist")
+            return
+
+    wanted_record_id = input("What record ID would you like to restore: ")
     # If the user's input is not a 6 digit number don't bother checking the records
     while True:
         if wanted_record_id.lower() == "q":

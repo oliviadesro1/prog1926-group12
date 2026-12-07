@@ -1,2 +1,2 @@
 A  100001  John Smith          john@test.com            SALES     
-A  100002  John Doe            j@d.ca                   Aga                 
+A  100002  John Doe            j@d.ca                   ACCOUNTING
