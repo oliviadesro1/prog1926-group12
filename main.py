@@ -2,57 +2,6 @@ import re
 import os
 
 
-def show_menu():
-    while True:
-        print("\n=== MENU ===")
-        print("1. Add Record")
-        print("2. View Records")
-        print("3. Search Record by ID")
-        print("4. Update Record")
-        print("5. Delete Record")
-        print("6. Restore Record")
-        print("7. Exit")
-
-        choice = input("Enter your choice: ")
-
-        if choice == "1":
-            pass
-
-        elif choice == "2":
-            pass
-
-        elif choice == "3":
-            pass
-
-        elif choice == "4":
-            update_record()
-
-        elif choice == "5":
-            delete_record()
-
-        elif choice == "6":
-            restore_record()
-
-        elif choice == "7":
-            print("Goodbye")
-            break
-
-        else:
-            print("Invalid choice.")
-
-
-def add_record():
-    pass
-
-
-def display_records():
-    pass
-
-
-def search_by_id():
-    pass
-
-
 def update_record():
     # create file if it doesn't exist, and if the file is empty let the user know and leave
     # I do it this way to simultaneously check if there is no file, and if the file is empty
@@ -235,6 +184,3 @@ def restore_record():
         records.write("A")
 
     print("Record restored!")
-
-
-show_menu()
