@@ -2,6 +2,7 @@ import re
 import time
 import os
 
+
 def show_menu():
     while True:
         print("\n===== EMPLOYEE RECORDS SYSTEM =====")
@@ -31,9 +32,10 @@ def show_menu():
             print("Goodbye!")
             break
 
+
 def add_record():
 
-    # finding the most recent employee ID to generate the next 
+    # finding the most recent employee ID to generate the next
     # tries to find the file first
     try:
         with open("records.txt", "r") as records:
@@ -51,7 +53,7 @@ def add_record():
     # file isn't found. user is prompted to create a file or is returned to menu, otherwise they are returned to main menu
     except FileNotFoundError:
         print("No records file was found.")
-       
+
         while True:
             create_record_file = input("Would you like to create a records file? (yes/no): ")
             match create_record_file.lower():
@@ -69,10 +71,10 @@ def add_record():
                     print("Returning to menu...")
                     time.sleep(0.3)
                     return
-                
+
                 case _:
                     print("Invalid input")
-        
+
     # regex rules
     valid_name_regex = r"[a-zA-Z -]+"
     valid_email_regex = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
@@ -91,7 +93,7 @@ def add_record():
             print("Returning to menu...")
             time.sleep(0.3)
             return
-        
+
         while not (re.fullmatch(valid_name_regex, emp_name)) or not len(emp_name) <= 20:
             print("Invalid name")
             emp_name = input("Enter employee name: ")
@@ -117,7 +119,7 @@ def add_record():
             print("Returning to menu...")
             time.sleep(0.3)
             return
-        
+
         while not (re.fullmatch(valid_dep_regex, emp_dep)) or not len(emp_dep) <= 10:
             print("Invalid department")
             emp_dep = input("Enter employee department: ")
@@ -148,7 +150,7 @@ def add_record():
                             time.sleep(0.3)
                             return
                         case _:
-                            print("Invalid input.")  
+                            print("Invalid input.")
 
             # employee data is not correct, returns user to menu
             case "no" | "n":
@@ -157,7 +159,8 @@ def add_record():
                 continue
 
             case _:
-                print("Invalid input.")   
+                print("Invalid input.")
+
 
 def display_records():
     try:
@@ -185,8 +188,9 @@ def display_records():
     except FileNotFoundError:
         print("Employee file not found.")
 
+
 def search_by_id():
-    
+
     # checking if the file exists and has content
     try:
         with open("records.txt", "r") as records:
@@ -202,7 +206,7 @@ def search_by_id():
     # file isn't found. user is prompted to create a file or is returned to menu, otherwise they are returned to main menu
     except FileNotFoundError:
         print("No records file was found.")
-       
+
         while True:
             create_record_file = input("Would you like to create a records file? (yes/no): ")
             match create_record_file.lower():
@@ -219,7 +223,7 @@ def search_by_id():
                     print("Returning to menu...")
                     time.sleep(0.3)
                     return
-                
+
                 case _:
                     print("Invalid input")
 
@@ -258,13 +262,13 @@ def search_by_id():
             # if ID wasn't found
             if search_id_index == -1:
                 print(f"No active record found under ID '{search_id}'.")
-            
+
             # if ID was found
             else:
-                
+
                 # seeking to the correct line based on the previously found index
                 records.seek(search_id_index * 64)
-                
+
                 # storing the line as a string in 'record'
                 record = records.readline()
 
@@ -276,7 +280,7 @@ def search_by_id():
 
                 print(f"\nEmployee Record:\nID: {emp_id}\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}\n")
 
-                # asks user if they want to search again. repeats or breaks search loop appropriately 
+                # asks user if they want to search again. repeats or breaks search loop appropriately
                 while True:
                     time.sleep(0.1)
                     search_again = input("Would you like to look up another record? (yes/no): ")
@@ -289,7 +293,8 @@ def search_by_id():
                             time.sleep(0.3)
                             return
                         case _:
-                            print("Invalid input.")  
+                            print("Invalid input.")
+
 
 def update_record():
     # create file if it doesn't exist, and if the file is empty let the user know and leave
@@ -475,10 +480,4 @@ def restore_record():
     print("Record restored!")
 
 
-
-
-
 show_menu()
-
-
-
