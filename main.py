@@ -19,7 +19,7 @@ def show_menu():
         if choice == "1":
             add_record()
         elif choice == "2":
-            display_records()
+            display_records()  
         elif choice == "3":
             search_by_id()
         elif choice == "4":
@@ -175,16 +175,26 @@ def display_records():
         print("\n===== EMPLOYEE RECORDS =====")
 
         for record in records:
-            employee_id = record[1:7].strip()
-            name = record[7:27].strip()
-            email = record[27:52].strip()
-            department = record[52:62].strip()
+            if record[0] == "A":
+                
+                employee_id = record[1:7].strip()
+                name = record[7:27].strip()
+                email = record[27:52].strip()
+                department = record[52:62].strip()
 
-            print("----------------------------")
-            print("Employee ID:", employee_id)
-            print("Name:", name)
-            print("Email:", email)
-            print("Department:", department)
+                print("----------------------------")
+                print("Employee ID:", employee_id)
+                print("Name:", name)
+                print("Email:", email)
+                print("Department:", department)
+                confirm = input("Press return to continue or Q to quit")
+                if confirm.lower() == "q":
+                    print("Returning to menu...")
+                    break
+                else:
+                    continue
+            elif record[0] == "D":
+                continue
 
     except FileNotFoundError:
         print("Employee file not found.")
