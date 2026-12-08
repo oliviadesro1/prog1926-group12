@@ -19,7 +19,7 @@ def show_menu():
         if choice == "1":
             add_record()
         elif choice == "2":
-            display_records()  
+            display_records()
         elif choice == "3":
             search_by_id()
         elif choice == "4":
@@ -33,6 +33,7 @@ def show_menu():
             break
         else:
             print("Invalid input")
+
 
 def add_record():
 
@@ -176,7 +177,7 @@ def display_records():
 
         for record in records:
             if record[0] == "A":
-                
+
                 employee_id = record[1:7].strip()
                 name = record[7:27].strip()
                 email = record[27:52].strip()
