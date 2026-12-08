@@ -282,7 +282,9 @@ def search_by_id():
                 emp_email = record[27:52].strip()
                 emp_dep = record[52:62].strip()
 
-                print(f"\nEmployee Record:\nID: {emp_id}\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}\n")
+                print("\n===== EMPLOYEE RECORD =====")
+                print("---------------------------")
+                print(f"Employee ID: {emp_id}\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}\n")
 
                 # asks user if they want to search again. repeats or breaks search loop appropriately
                 while True:
