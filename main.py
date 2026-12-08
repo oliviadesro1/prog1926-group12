@@ -133,40 +133,41 @@ def add_record():
 
         # user must confirm the employee details are correct before appending to the file
         print(f"\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}")
-        details_confirmation = input("Are these details correct? (yes/no): ")
+            
+        while True:
+            details_confirmation = input("Are these details correct? (yes/no): ")
+            match details_confirmation.lower():
 
-        match details_confirmation.lower():
+                # increments the ID by one and writes employee data to file
+                case "yes" | "y":
+                    with open("records.txt", "a") as records:
+                        current_id += 1
+                        records.write(f"{"A"}{current_id:6}{emp_name:20}{emp_email:25}{emp_dep:10}\n")
+                        print(f"Employee record added to file under ID {current_id}.")
+                        time.sleep(0.1)
 
-            # increments the ID by one and writes employee data to file
-            case "yes" | "y":
-                with open("records.txt", "a") as records:
-                    current_id += 1
-                    records.write(f"{"A"}{current_id:6}{emp_name:20}{emp_email:25}{emp_dep:10}\n")
-                    print(f"Employee record added to file under ID {current_id}.")
-                    time.sleep(0.1)
+                    # asks user if they want to add another record, restarts the loop or returns to menu accordingly
+                    while True:
+                        add_another = input("Would you like to add another record? (yes/no): ")
 
-                # asks user if they want to add another record, restarts the loop or returns to menu accordingly
-                while True:
-                    add_another = input("Would you like to add another record? (yes/no): ")
+                        match add_another.lower():
+                            case "yes" | "y":
+                                break
+                            case "no" | "n":
+                                print("Returning to menu...")
+                                time.sleep(0.3)
+                                return
+                            case _:
+                                print("Invalid input.")
 
-                    match add_another.lower():
-                        case "yes" | "y":
-                            break
-                        case "no" | "n":
-                            print("Returning to menu...")
-                            time.sleep(0.3)
-                            return
-                        case _:
-                            print("Invalid input.")
+                # employee data is not correct, returns user to menu
+                case "no" | "n":
+                    print("Starting over...")
+                    time.sleep(0.3)
+                    continue
 
-            # employee data is not correct, returns user to menu
-            case "no" | "n":
-                print("Starting over...")
-                time.sleep(0.3)
-                continue
-
-            case _:
-                print("Invalid input.")
+                case _:
+                    print("Invalid input.")
 
 
 def display_records():
