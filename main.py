@@ -265,9 +265,13 @@ def search_by_id():
 
             # if ID was found
             else:
+                if os.name == "nt":
+                    RECORD_SIZE = 64
+                else:
+                    RECORD_SIZE = 63
 
                 # seeking to the correct line based on the previously found index
-                records.seek(search_id_index * 64)
+                records.seek(search_id_index * RECORD_SIZE)
 
                 # storing the line as a string in 'record'
                 record = records.readline()
