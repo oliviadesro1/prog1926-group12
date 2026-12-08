@@ -31,7 +31,8 @@ def show_menu():
         elif choice == "7":
             print("Goodbye!")
             break
-
+        else:
+            print("Invalid input")
 
 def add_record():
 
