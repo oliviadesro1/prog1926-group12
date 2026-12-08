@@ -235,21 +235,3 @@ def search_by_id():
                             return
                         case _:
                             print("Invalid input.")  
-
-
-# temporary menu, will be removed upon merge
-def temp_menu():
-    while True:
-        print("\n1 to add record, 2 to search record, 3 to quit")
-        choice = input("enter: ")
-        if choice == "1":
-            add_record()
-        elif choice == "2":
-            search_by_id()
-        elif choice == "3":
-            print("goodbye")
-            return
-        else:
-            print("invald")
-
-temp_menu()
