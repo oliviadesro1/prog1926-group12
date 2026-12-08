@@ -29,14 +29,14 @@ def add_record():
 
                 # creating the file and initializing the first ID
                 # displaying the new file name and path
-                case "yes":
+                case "yes" | "y":
                     with open("records.txt", "x") as records:
                         print(f"Records file created as 'records.txt' at {os.path.abspath(records.name)}")
                         current_id = 100000
                         time.sleep(0.3)
                         break
 
-                case "no":
+                case "no" | "n":
                     print("Returning to menu...")
                     time.sleep(0.3)
                     return
@@ -100,7 +100,7 @@ def add_record():
         match details_confirmation.lower():
 
             # increments the ID by one and writes employee data to file
-            case "yes":
+            case "yes" | "y":
                 with open("records.txt", "a") as records:
                     current_id += 1
                     records.write(f"{"A"}{current_id:6}{emp_name:20}{emp_email:25}{emp_dep:10}\n")
@@ -112,9 +112,9 @@ def add_record():
                     add_another = input("Would you like to add another record? (yes/no): ")
 
                     match add_another.lower():
-                        case "yes":
+                        case "yes" | "y":
                             break
-                        case "no":
+                        case "no" | "n":
                             print("Returning to menu...")
                             time.sleep(0.3)
                             return
@@ -122,7 +122,7 @@ def add_record():
                             print("Invalid input.")  
 
             # employee data is not correct, returns user to menu
-            case "no":
+            case "no" | "n":
                 print("Starting over...")
                 time.sleep(0.3)
                 continue
@@ -153,14 +153,14 @@ def search_by_id():
             match create_record_file.lower():
 
                 # creating the file and displaying the new file name and path
-                case "yes":
+                case "yes" | "y":
                     with open("records.txt", "x") as records:
                         print(f"Records file created as 'records.txt' at {os.path.abspath(records.name)}")
                         print("Add an employee record to search by ID.")
                         time.sleep(0.3)
                         return
 
-                case "no":
+                case "no" | "n":
                     print("Returning to menu...")
                     time.sleep(0.3)
                     return
@@ -227,9 +227,9 @@ def search_by_id():
                     search_again = input("Would you like to look up another record? (yes/no): ")
 
                     match search_again.lower():
-                        case "yes":
+                        case "yes" | "y":
                             break
-                        case "no":
+                        case "no" | "n":
                             print("Returning to menu...")
                             time.sleep(0.3)
                             return
