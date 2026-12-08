@@ -7,6 +7,9 @@ def show_menu():
     print("5. Delete Record")
     print("6. Exit")
 
+    choice = input("Please enter your choice: ")
+    return choice
+
 def display_records():
     try:
         with open("employees.txt", "r") as file:
