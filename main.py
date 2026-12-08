@@ -1,4 +1,5 @@
 import re
+import os
 
 
 def show_menu():
@@ -128,10 +129,12 @@ def update_record():
             break
         employee_department = input("Sorry that is not valid. Please enter a valid department, q to quit, or s to skip: ")
 
+    # since windows adds a /r to lines, the length of one record on windows is 64, and on unix it is 63
+    RECORD_SIZE = 64 if os.name == "nt" else 63
     # amount of characters for each item:
     # deletion status:1  ID: 6  name: 20  email 25  department 10
     with open("records.txt", "r+b") as records:  # I use binary mode so I can do relative seeks
-        records.seek((wanted_record_index * 63) + 1)  # +1 to skip record status
+        records.seek((wanted_record_index * RECORD_SIZE) + 1)  # +1 to skip record status
         # we have to use .encode after the string because we are in binary mode
         records.write(f"{wanted_record_id:6}".encode())
         # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
@@ -174,10 +177,11 @@ def delete_record():
         print("Sorry that record does not exist")
         return
 
-    # I use binary mode to deal with windows adding a /r
-    with open("records.txt", "r+b") as records:
-        records.seek(wanted_record_index * 63)
-        records.write(b"D")  # we have to convert the string to bytes for binary mode, so we use b before the string
+    # since windows adds a /r to lines, the length of one record on windows is 64, and on unix it is 63
+    RECORD_SIZE = 64 if os.name == "nt" else 63
+    with open("records.txt", "r+") as records:
+        records.seek(wanted_record_index * RECORD_SIZE)
+        records.write("D")  # we have to convert the string to bytes for binary mode, so we use b before the string
 
     print("Record deleted!")
 
@@ -215,10 +219,11 @@ def restore_record():
         print("Sorry that record does not exist")
         return
 
-    # I use binary mode to deal with windows adding a /r
-    with open("records.txt", "r+b") as records:
-        records.seek(wanted_record_index * 63)
-        records.write(b"A")  # we have to convert the string to bytes for binary mode, so we use b before the string
+    # since windows adds a /r to lines, the length of one record on windows is 64, and on unix it is 63
+    RECORD_SIZE = 64 if os.name == "nt" else 63
+    with open("records.txt", "r+") as records:
+        records.seek(wanted_record_index * RECORD_SIZE)
+        records.write("A")
 
     print("Record restored!")
 
