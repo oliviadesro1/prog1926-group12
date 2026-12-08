@@ -1,4 +1,5 @@
 import re
+import os
 
 
 def show_menu():
@@ -128,10 +129,15 @@ def update_record():
             break
         employee_department = input("Sorry that is not valid. Please enter a valid department, q to quit, or s to skip: ")
 
+    # if it's a windows machine, add an extra character to account for /r
+    if os.name == "nt":
+        RECORD_SIZE = 64
+    else:
+        RECORD_SIZE = 63
     # amount of characters for each item:
     # deletion status:1  ID: 6  name: 20  email 25  department 10
     with open("records.txt", "r+") as records:
-        offset = wanted_record_index * 63
+        offset = wanted_record_index * RECORD_SIZE
         records.seek(offset + 1)  # +1 to skip record status
         records.write(f"{wanted_record_id:6}")
         # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
@@ -174,8 +180,13 @@ def delete_record():
         print("Sorry that record does not exist")
         return
 
+    # if it's a windows machine, add an extra character to account for /r
+    if os.name == "nt":
+        RECORD_SIZE = 64
+    else:
+        RECORD_SIZE = 63
     with open("records.txt", "r+") as records:
-        records.seek(wanted_record_index * 63)
+        records.seek(wanted_record_index * RECORD_SIZE)
         records.write("D")
 
     print("Record deleted!")
@@ -214,8 +225,13 @@ def restore_record():
         print("Sorry that record does not exist")
         return
 
+    # if it's a windows machine, add an extra character to account for /r
+    if os.name == "nt":
+        RECORD_SIZE = 64
+    else:
+        RECORD_SIZE = 63
     with open("records.txt", "r+") as records:
-        records.seek(wanted_record_index * 63)
+        records.seek(wanted_record_index * RECORD_SIZE)
         records.write("A")
 
     print("Record restored!")
