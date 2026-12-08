@@ -77,8 +77,8 @@ def update_record():
         wanted_record_index = -1
         lines = records.readlines()
         for x in range(len(lines)):
-            # x represents the line in the record we are looking at, 3:9 slices the string to only the ID, lines[x][0] checks deletion status
-            if lines[x][3:9] == wanted_record_id and lines[x][0] == "A":
+            # x represents the line in the record we are looking at, 1:7 slices the string to only the ID, lines[x][0] checks deletion status
+            if lines[x][1:7] == wanted_record_id and lines[x][0] == "A":
                 wanted_record_index = x
                 break
     # catches records that don't exist
@@ -129,15 +129,15 @@ def update_record():
         employee_department = input("Sorry that is not valid. Please enter a valid department, q to quit, or s to skip: ")
 
     # amount of characters for each item:
-    # deletion status:1 (2 extra spaces)  ID: 6 (2 extra spaces)  name: 20  email 25  department 10
+    # deletion status:1  ID: 6  name: 20  email 25  department 10
     with open("records.txt", "r+b") as records:  # I use binary mode so I can do relative seeks
-        records.seek((wanted_record_index * 67) + 3)  # +3 to skip record status
+        records.seek((wanted_record_index * 63) + 1)  # +1 to skip record status
         # we have to use .encode after the string because we are in binary mode
-        records.write(f"{wanted_record_id:6}  ".encode())
+        records.write(f"{wanted_record_id:6}".encode())
         # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
-        records.seek(20, 1) if employee_name == "s" else records.write(f"{employee_name:20}".encode())
-        records.seek(25, 1) if employee_email == "s" else records.write(f"{employee_email:25}".encode())
-        records.seek(10, 1) if employee_department == "s" else records.write(f"{employee_department:10}".encode())
+        records.seek(20, 1) if employee_name.lower() == "s" else records.write(f"{employee_name:20}".encode())
+        records.seek(25, 1) if employee_email.lower() == "s" else records.write(f"{employee_email:25}".encode())
+        records.seek(10, 1) if employee_department.lower() == "s" else records.write(f"{employee_department:10}".encode())
 
     print("Record updated!")
 
@@ -166,17 +166,18 @@ def delete_record():
         wanted_record_index = -1
         lines = records.readlines()
         for x in range(len(lines)):
-            # x represents the line in the record we are looking at, 3:9 slices the string to only the ID, lines[x][0] checks deletion status
-            if lines[x][3:9] == wanted_record_id and lines[x][0] == "A":
+            # x represents the line in the record we are looking at, 1:7 slices the string to only the ID, lines[x][0] checks deletion status
+            if lines[x][1:7] == wanted_record_id and lines[x][0] == "A":
                 wanted_record_index = x
                 break
     if wanted_record_index == -1:
         print("Sorry that record does not exist")
         return
 
-    with open("records.txt", "r+") as records:
-        records.seek(wanted_record_index * 67)
-        records.write("D")
+    # I use binary mode to deal with windows adding a /r
+    with open("records.txt", "r+b") as records:
+        records.seek(wanted_record_index * 63)
+        records.write(b"D")  # we have to convert the string to bytes for binary mode, so we use b before the string
 
     print("Record deleted!")
 
@@ -206,17 +207,18 @@ def restore_record():
         wanted_record_index = -1
         lines = records.readlines()
         for x in range(len(lines)):
-            # x represents the line in the record we are looking at, 3:9 slices the string to only the ID
-            if lines[x][3:9] == wanted_record_id and lines[x][0] == "D":
+            # x represents the line in the record we are looking at, 1:7 slices the string to only the ID
+            if lines[x][1:7] == wanted_record_id and lines[x][0] == "D":
                 wanted_record_index = x
                 break
     if wanted_record_index == -1:
         print("Sorry that record does not exist")
         return
 
-    with open("records.txt", "r+") as records:
-        records.seek(wanted_record_index * 67)
-        records.write("A")
+    # I use binary mode to deal with windows adding a /r
+    with open("records.txt", "r+b") as records:
+        records.seek(wanted_record_index * 63)
+        records.write(b"A")  # we have to convert the string to bytes for binary mode, so we use b before the string
 
     print("Record restored!")
 
