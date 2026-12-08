@@ -4,35 +4,40 @@ import os
 
 
 def show_menu():
-    while True:
-        print("\n===== EMPLOYEE RECORDS SYSTEM =====")
-        print("1. Add Record")
-        print("2. View Records")
-        print("3. Search Record by ID")
-        print("4. Update Record")
-        print("5. Delete Record")
-        print("6. Restore Record")
-        print("7. Exit")
+    try:
+        while True:
+            print("\n===== EMPLOYEE RECORDS SYSTEM =====")
+            print("1. Add Record")
+            print("2. View Records")
+            print("3. Search Record by ID")
+            print("4. Update Record")
+            print("5. Delete Record")
+            print("6. Restore Record")
+            print("7. Exit")
 
-        choice = input("Please enter your choice: ")
+            choice = input("Please enter your choice: ")
 
-        if choice == "1":
-            add_record()
-        elif choice == "2":
-            display_records()
-        elif choice == "3":
-            search_by_id()
-        elif choice == "4":
-            update_record()
-        elif choice == "5":
-            delete_record()
-        elif choice == "6":
-            restore_record()
-        elif choice == "7":
-            print("Goodbye!")
-            break
-        else:
-            print("Invalid input")
+            if choice == "1":
+                add_record()
+            elif choice == "2":
+                display_records()
+            elif choice == "3":
+                search_by_id()
+            elif choice == "4":
+                update_record()
+            elif choice == "5":
+                delete_record()
+            elif choice == "6":
+                restore_record()
+            elif choice == "7":
+                print("Goodbye!")
+                break
+            else:
+                print("Invalid input")
+    except KeyboardInterrupt:
+        print("Goodbye")
+    except Exception as e:
+        print("Something went wrong:", e)
 
 
 def add_record():
@@ -390,23 +395,59 @@ def update_record():
             break
         employee_department = input("Sorry that is not valid. Please enter a valid department, q to quit, or s to skip: ")
 
-    # if it's a windows machine, add an extra character to account for /r
-    if os.name == "nt":
-        RECORD_SIZE = 64
-    else:
-        RECORD_SIZE = 63
-    # amount of characters for each item:
-    # deletion status:1  ID: 6  name: 20  email 25  department 10
-    with open("records.txt", "r+") as records:
-        offset = wanted_record_index * RECORD_SIZE
-        records.seek(offset + 1)  # +1 to skip record status
-        records.write(f"{wanted_record_id:6}")
-        # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
-        records.seek(offset + 27) if employee_name.lower() == "s" else records.write(f"{employee_name:20}")
-        records.seek(offset + 52) if employee_email.lower() == "s" else records.write(f"{employee_email:25}")
-        records.seek(offset + 62) if employee_department.lower() == "s" else records.write(f"{employee_department:10}")
-
     print("Record updated!")
+
+    # user must confirm the employee details are correct before appending to the file
+    print(f"\nName: {employee_name if employee_name.lower() != "s" else "Skipped"}\nEmail: {employee_email if employee_email.lower() != "s" else "Skipped"}\nDepartment: {employee_department if employee_department.lower() != "s" else "Skipped"}")
+    while True:
+        details_confirmation = input("Are these details correct? (yes/no): ")
+        match details_confirmation.lower():
+            # updates the corresponding record
+            case "yes" | "y":
+                # if it's a windows machine, add an extra character to account for /r
+                if os.name == "nt":
+                    RECORD_SIZE = 64
+                else:
+                    RECORD_SIZE = 63
+                # amount of characters for each item:
+                # deletion status:1  ID: 6  name: 20  email 25  department 10
+                with open("records.txt", "r+") as records:
+                    offset = wanted_record_index * RECORD_SIZE
+                    records.seek(offset + 1)  # +1 to skip record status
+                    records.write(f"{wanted_record_id:6}")
+                    # if the user skipped the value, jump ahead and don't write anything, override current value if they entered an actual value
+                    records.seek(offset + 27) if employee_name.lower() == "s" else records.write(f"{employee_name:20}")
+                    records.seek(offset + 52) if employee_email.lower() == "s" else records.write(f"{employee_email:25}")
+                    records.seek(offset + 62) if employee_department.lower() == "s" else records.write(f"{employee_department:10}")
+                    # asks user if they want to add another record, restarts the loop or returns to menu accordingly
+                while True:
+                    add_another = input("Would you like to add another record? (yes/no): ")
+                    match add_another.lower():
+                        case "yes" | "y":
+                            try:
+                                update_record()
+                                return
+                            except RecursionError:
+                                update_record("Sorry too many values have been updated, returning to menu")
+                            break
+                        case "no" | "n":
+                            print("Returning to menu...")
+                            time.sleep(0.3)
+                            return
+                        case _:
+                            print("Invalid input.")
+            # employee data is not correct, returns user to menu
+            case "no" | "n":
+                print("Starting over...")
+                time.sleep(0.3)
+                try:
+                    update_record()
+                    return
+                except RecursionError:
+                    print("Sorry too many values have been added. Going back to menu")
+                    time.sleep(0.3)
+            case _:
+                print("Invalid input")
 
 
 def delete_record():
