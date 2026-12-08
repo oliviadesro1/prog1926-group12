@@ -2,6 +2,295 @@ import re
 import time
 import os
 
+def show_menu():
+    while True:
+        print("\n===== EMPLOYEE RECORDS SYSTEM =====")
+        print("1. Add Record")
+        print("2. View Records")
+        print("3. Search Record by ID")
+        print("4. Update Record")
+        print("5. Delete Record")
+        print("6. Restore Record")
+        print("7. Exit")
+
+        choice = input("Please enter your choice: ")
+
+        if choice == "1":
+            add_record()
+        elif choice == "2":
+            display_records()
+        elif choice == "3":
+            search_by_id()
+        elif choice == "4":
+            update_record()
+        elif choice == "5":
+            delete_record()
+        elif choice == "6":
+            restore_record()
+        elif choice == "7":
+            print("Goodbye!")
+            break
+
+def add_record():
+
+    # finding the most recent employee ID to generate the next 
+    # tries to find the file first
+    try:
+        with open("records.txt", "r") as records:
+
+            lines = records.readlines()
+
+            # prepares for first ID to be 100001 or finds most recent ID
+            if len(lines) == 0:
+                current_id = 100000
+            else:
+                # jumps to last index in the list
+                last_record = lines[-1]
+                current_id = int(last_record[1:7])
+
+    # file isn't found. user is prompted to create a file or is returned to menu, otherwise they are returned to main menu
+    except FileNotFoundError:
+        print("No records file was found.")
+       
+        while True:
+            create_record_file = input("Would you like to create a records file? (yes/no): ")
+            match create_record_file.lower():
+
+                # creating the file and initializing the first ID
+                # displaying the new file name and path
+                case "yes" | "y":
+                    with open("records.txt", "x") as records:
+                        print(f"Records file created as 'records.txt' at {os.path.abspath(records.name)}")
+                        current_id = 100000
+                        time.sleep(0.3)
+                        break
+
+                case "no" | "n":
+                    print("Returning to menu...")
+                    time.sleep(0.3)
+                    return
+                
+                case _:
+                    print("Invalid input")
+        
+    # regex rules
+    valid_name_regex = r"[a-zA-Z -]+"
+    valid_email_regex = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+    valid_dep_regex = r"[a-zA-Z -]+"
+
+    # loop for entering employee information. checks for "q" to quit + regex validation on each input
+    while True:
+        details_confirmation = None
+        print("Enter Q at any time to cancel and exit.")
+
+        # employee name
+        emp_name = input("Enter employee name: ")
+
+        # checks for regex and q
+        if emp_name.lower() == "q":
+            print("Returning to menu...")
+            time.sleep(0.3)
+            return
+        
+        while not (re.fullmatch(valid_name_regex, emp_name)) or not len(emp_name) <= 20:
+            print("Invalid name")
+            emp_name = input("Enter employee name: ")
+
+        # employee email
+        emp_email = input("Enter employee email: ")
+
+        # checks for regex and q
+        if emp_email.lower() == "q":
+            print("Returning to menu...")
+            time.sleep(0.3)
+            return
+
+        while not (re.fullmatch(valid_email_regex, emp_email)) or not len(emp_email) <= 25:
+            print("Invalid Email")
+            emp_email = input("Enter employee email: ")
+
+        # employee department
+        emp_dep = input("Enter employee department: ")
+
+        # checks for regex and q
+        if emp_dep.lower() == "q":
+            print("Returning to menu...")
+            time.sleep(0.3)
+            return
+        
+        while not (re.fullmatch(valid_dep_regex, emp_dep)) or not len(emp_dep) <= 10:
+            print("Invalid department")
+            emp_dep = input("Enter employee department: ")
+
+        # user must confirm the employee details are correct before appending to the file
+        print(f"\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}")
+        details_confirmation = input("Are these details correct? (yes/no): ")
+
+        match details_confirmation.lower():
+
+            # increments the ID by one and writes employee data to file
+            case "yes" | "y":
+                with open("records.txt", "a") as records:
+                    current_id += 1
+                    records.write(f"{"A"}{current_id:6}{emp_name:20}{emp_email:25}{emp_dep:10}\n")
+                    print(f"Employee record added to file under ID {current_id}.")
+                    time.sleep(0.1)
+
+                # asks user if they want to add another record, restarts the loop or returns to menu accordingly
+                while True:
+                    add_another = input("Would you like to add another record? (yes/no): ")
+
+                    match add_another.lower():
+                        case "yes" | "y":
+                            break
+                        case "no" | "n":
+                            print("Returning to menu...")
+                            time.sleep(0.3)
+                            return
+                        case _:
+                            print("Invalid input.")  
+
+            # employee data is not correct, returns user to menu
+            case "no" | "n":
+                print("Starting over...")
+                time.sleep(0.3)
+                continue
+
+            case _:
+                print("Invalid input.")   
+
+def display_records():
+    try:
+        with open("records.txt", "r") as file:
+            records = file.readlines()
+
+        if not records:
+            print("No employee records found.")
+            return
+
+        print("\n===== EMPLOYEE RECORDS =====")
+
+        for record in records:
+            employee_id = record[1:7].strip()
+            name = record[7:27].strip()
+            email = record[27:52].strip()
+            department = record[52:62].strip()
+
+            print("----------------------------")
+            print("Employee ID:", employee_id)
+            print("Name:", name)
+            print("Email:", email)
+            print("Department:", department)
+
+    except FileNotFoundError:
+        print("Employee file not found.")
+
+def search_by_id():
+    
+    # checking if the file exists and has content
+    try:
+        with open("records.txt", "r") as records:
+
+            lines = records.readlines()
+
+            # this runs when the file is empty
+            if len(lines) == 0:
+                print("There are no employee records in your file. Please add a record to search by ID.")
+                time.sleep(0.3)
+                return
+
+    # file isn't found. user is prompted to create a file or is returned to menu, otherwise they are returned to main menu
+    except FileNotFoundError:
+        print("No records file was found.")
+       
+        while True:
+            create_record_file = input("Would you like to create a records file? (yes/no): ")
+            match create_record_file.lower():
+
+                # creating the file and displaying the new file name and path
+                case "yes" | "y":
+                    with open("records.txt", "x") as records:
+                        print(f"Records file created as 'records.txt' at {os.path.abspath(records.name)}")
+                        print("Add an employee record to search by ID.")
+                        time.sleep(0.3)
+                        return
+
+                case "no" | "n":
+                    print("Returning to menu...")
+                    time.sleep(0.3)
+                    return
+                
+                case _:
+                    print("Invalid input")
+
+    # regex rules
+    valid_id_regex = r"[0-9]{6}|q"
+
+    # loop for entering the employee ID
+    while True:
+        search_id = input("\nEnter the six digit employee ID to search by or enter Q to return to menu: ")
+
+        # checks for regex and q
+        while not re.fullmatch(valid_id_regex, search_id.lower()):
+            print("Invalid ID.")
+            search_id = input("\nEnter the six digit employee ID to search by or enter Q to return to menu: ")
+
+        if search_id.lower() == "q":
+            print("Returning to menu...")
+            time.sleep(0.3)
+            return
+
+        with open("records.txt", "r") as records:
+            # initializing correct line index. will be updated if ID is found
+            search_id_index = -1
+
+            lines = records.readlines()
+
+            # loop that looks for the matching ID and deletion status
+            # updates search line index if found
+            for line in range(len(lines)):
+                if lines[line][1:7] == search_id and lines[line][0] == 'A':
+                    search_id_index = line
+                    break
+
+        with open("records.txt", "r+") as records:
+
+            # if ID wasn't found
+            if search_id_index == -1:
+                print(f"No active record found under ID '{search_id}'.")
+            
+            # if ID was found
+            else:
+                
+                # seeking to the correct line based on the previously found index
+                records.seek(search_id_index * 64)
+                
+                # storing the line as a string in 'record'
+                record = records.readline()
+
+                # slicing the string and striping whitespace
+                emp_id = record[1:7].strip()
+                emp_name = record[7:27].strip()
+                emp_email = record[27:52].strip()
+                emp_dep = record[52:62].strip()
+
+                print(f"\nEmployee Record:\nID: {emp_id}\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}\n")
+
+                # asks user if they want to search again. repeats or breaks search loop appropriately 
+                while True:
+                    time.sleep(0.1)
+                    search_again = input("Would you like to look up another record? (yes/no): ")
+
+                    match search_again.lower():
+                        case "yes" | "y":
+                            break
+                        case "no" | "n":
+                            print("Returning to menu...")
+                            time.sleep(0.3)
+                            return
+                        case _:
+                            print("Invalid input.")  
+
 def update_record():
     # create file if it doesn't exist, and if the file is empty let the user know and leave
     # I do it this way to simultaneously check if there is no file, and if the file is empty
@@ -185,279 +474,11 @@ def restore_record():
 
     print("Record restored!")
 
-def add_record():
 
-    # finding the most recent employee ID to generate the next 
-    # tries to find the file first
-    try:
-        with open("records.txt", "r") as records:
 
-            lines = records.readlines()
 
-            # prepares for first ID to be 100001 or finds most recent ID
-            if len(lines) == 0:
-                current_id = 100000
-            else:
-                # jumps to last index in the list
-                last_record = lines[-1]
-                current_id = int(last_record[1:7])
-
-    # file isn't found. user is prompted to create a file or is returned to menu, otherwise they are returned to main menu
-    except FileNotFoundError:
-        print("No records file was found.")
-       
-        while True:
-            create_record_file = input("Would you like to create a records file? (yes/no): ")
-            match create_record_file.lower():
-
-                # creating the file and initializing the first ID
-                # displaying the new file name and path
-                case "yes" | "y":
-                    with open("records.txt", "x") as records:
-                        print(f"Records file created as 'records.txt' at {os.path.abspath(records.name)}")
-                        current_id = 100000
-                        time.sleep(0.3)
-                        break
-
-                case "no" | "n":
-                    print("Returning to menu...")
-                    time.sleep(0.3)
-                    return
-                
-                case _:
-                    print("Invalid input")
-        
-    # regex rules
-    valid_name_regex = r"[a-zA-Z -]+"
-    valid_email_regex = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
-    valid_dep_regex = r"[a-zA-Z -]+"
-
-    # loop for entering employee information. checks for "q" to quit + regex validation on each input
-    while True:
-        details_confirmation = None
-        print("Enter Q at any time to cancel and exit.")
-
-        # employee name
-        emp_name = input("Enter employee name: ")
-
-        # checks for regex and q
-        if emp_name.lower() == "q":
-            print("Returning to menu...")
-            time.sleep(0.3)
-            return
-        
-        while not (re.fullmatch(valid_name_regex, emp_name)) or not len(emp_name) <= 20:
-            print("Invalid name")
-            emp_name = input("Enter employee name: ")
-
-        # employee email
-        emp_email = input("Enter employee email: ")
-
-        # checks for regex and q
-        if emp_email.lower() == "q":
-            print("Returning to menu...")
-            time.sleep(0.3)
-            return
-
-        while not (re.fullmatch(valid_email_regex, emp_email)) or not len(emp_email) <= 25:
-            print("Invalid Email")
-            emp_email = input("Enter employee email: ")
-
-        # employee department
-        emp_dep = input("Enter employee department: ")
-
-        # checks for regex and q
-        if emp_dep.lower() == "q":
-            print("Returning to menu...")
-            time.sleep(0.3)
-            return
-        
-        while not (re.fullmatch(valid_dep_regex, emp_dep)) or not len(emp_dep) <= 10:
-            print("Invalid department")
-            emp_dep = input("Enter employee department: ")
-
-        # user must confirm the employee details are correct before appending to the file
-        print(f"\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}")
-        details_confirmation = input("Are these details correct? (yes/no): ")
-
-        match details_confirmation.lower():
-
-            # increments the ID by one and writes employee data to file
-            case "yes" | "y":
-                with open("records.txt", "a") as records:
-                    current_id += 1
-                    records.write(f"{"A"}{current_id:6}{emp_name:20}{emp_email:25}{emp_dep:10}\n")
-                    print(f"Employee record added to file under ID {current_id}.")
-                    time.sleep(0.1)
-
-                # asks user if they want to add another record, restarts the loop or returns to menu accordingly
-                while True:
-                    add_another = input("Would you like to add another record? (yes/no): ")
-
-                    match add_another.lower():
-                        case "yes" | "y":
-                            break
-                        case "no" | "n":
-                            print("Returning to menu...")
-                            time.sleep(0.3)
-                            return
-                        case _:
-                            print("Invalid input.")  
-
-            # employee data is not correct, returns user to menu
-            case "no" | "n":
-                print("Starting over...")
-                time.sleep(0.3)
-                continue
-
-            case _:
-                print("Invalid input.")
-
-def search_by_id():
-    
-    # checking if the file exists and has content
-    try:
-        with open("records.txt", "r") as records:
-
-            lines = records.readlines()
-
-            # this runs when the file is empty
-            if len(lines) == 0:
-                print("There are no employee records in your file. Please add a record to search by ID.")
-                time.sleep(0.3)
-                return
-
-    # file isn't found. user is prompted to create a file or is returned to menu, otherwise they are returned to main menu
-    except FileNotFoundError:
-        print("No records file was found.")
-       
-        while True:
-            create_record_file = input("Would you like to create a records file? (yes/no): ")
-            match create_record_file.lower():
-
-                # creating the file and displaying the new file name and path
-                case "yes" | "y":
-                    with open("records.txt", "x") as records:
-                        print(f"Records file created as 'records.txt' at {os.path.abspath(records.name)}")
-                        print("Add an employee record to search by ID.")
-                        time.sleep(0.3)
-                        return
-
-                case "no" | "n":
-                    print("Returning to menu...")
-                    time.sleep(0.3)
-                    return
-                
-                case _:
-                    print("Invalid input")
-
-    # regex rules
-    valid_id_regex = r"[0-9]{6}|q"
-
-    # loop for entering the employee ID
-    while True:
-        search_id = input("\nEnter the six digit employee ID to search by or enter Q to return to menu: ")
-
-        # checks for regex and q
-        while not re.fullmatch(valid_id_regex, search_id.lower()):
-            print("Invalid ID.")
-            search_id = input("\nEnter the six digit employee ID to search by or enter Q to return to menu: ")
-
-        if search_id.lower() == "q":
-            print("Returning to menu...")
-            time.sleep(0.3)
-            return
-
-        with open("records.txt", "r") as records:
-            # initializing correct line index. will be updated if ID is found
-            search_id_index = -1
-
-            lines = records.readlines()
-
-            # loop that looks for the matching ID and deletion status
-            # updates search line index if found
-            for line in range(len(lines)):
-                if lines[line][1:7] == search_id and lines[line][0] == 'A':
-                    search_id_index = line
-                    break
-
-        with open("records.txt", "r+") as records:
-
-            # if ID wasn't found
-            if search_id_index == -1:
-                print(f"No active record found under ID '{search_id}'.")
-            
-            # if ID was found
-            else:
-                
-                # seeking to the correct line based on the previously found index
-                records.seek(search_id_index * 64)
-                
-                # storing the line as a string in 'record'
-                record = records.readline()
-
-                # slicing the string and striping whitespace
-                emp_id = record[1:7].strip()
-                emp_name = record[7:27].strip()
-                emp_email = record[27:52].strip()
-                emp_dep = record[52:62].strip()
-
-                print(f"\nEmployee Record:\nID: {emp_id}\nName: {emp_name}\nEmail: {emp_email}\nDepartment: {emp_dep}\n")
-
-                # asks user if they want to search again. repeats or breaks search loop appropriately 
-                while True:
-                    time.sleep(0.1)
-                    search_again = input("Would you like to look up another record? (yes/no): ")
-
-                    match search_again.lower():
-                        case "yes" | "y":
-                            break
-                        case "no" | "n":
-                            print("Returning to menu...")
-                            time.sleep(0.3)
-                            return
-                        case _:
-                            print("Invalid input.")  
-def show_menu():
-    print("\n===== EMPLOYEE RECORDS SYSTEM =====")
-    print("1. Add Record")
-    print("2. View Records")
-    print("3. Search Record by ID")
-    print("4. Update Record")
-    print("5. Delete Record")
-    print("6. Exit")
-
-    choice = input("Please enter your choice: ")
-    return choice
-
-def display_records():
-    try:
-        with open("employees.txt", "r") as file:
-            records = file.readlines()
-
-        if not records:
-            print("No employee records found.")
-            return
-
-        print("\n===== EMPLOYEE RECORDS =====")
-
-        for record in records:
-            employee_id = record[0:6].strip()
-            name = record[6:26].strip()
-            email = record[26:51].strip()
-            department = record[51:61].strip()
-
-            print("----------------------------")
-            print("Employee ID:", employee_id)
-            print("Name:", name)
-            print("Email:", email)
-            print("Department:", department)
-
-    except FileNotFoundError:
-        print("Employee file not found.")
-    
 
 show_menu()
-display_records()
+
 
 
